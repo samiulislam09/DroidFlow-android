@@ -35,7 +35,7 @@ class ProtocolTest {
 
     @Test
     fun sharedContractFixtures() {
-        val directory = File(System.getProperty("droidflow.contracts"))
+        val directory = File(requireNotNull(System.getProperty("droidflow.contracts")))
         val cases = wireJson.decodeFromString<List<Fixture>>(File(directory, "cases.json").readText())
         cases.forEach { fixture ->
             val result = runCatching { Envelope.parse(File(directory, fixture.file).readBytes()) }

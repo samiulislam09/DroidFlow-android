@@ -2,9 +2,9 @@
 
 ## Current implementation
 
-Offline wire parsing checks size, protocol version, UUID fields, sequence range and the currently supported payload shapes. SessionGuard binds device/session, checks ±120-second freshness, rejects sequence replay and altered duplicates, limits 30 messages/second and caps its deduplication ledger at 100,000 entries. It requires a single serialized owner. AuthenticationProof verifies standard P-256 ECDSA/SHA-256 DER signatures; it does not itself authorize devices. File helpers validate filenames and stream SHA-256, but are not a safe destination allocator.
+Both applications implement the version 1.0 pairing transcript. Android checks the QR-provisioned leaf pin and logical hostname before it sends a proof, and signs a new challenge with an Android Keystore P-256 key. The Mac verifies the signature and consumes the invitation before opening a confirmation prompt. Compare both fingerprints. Only Mac approval writes the phone key to Keychain. Android waits for confirmation and acceptance before storing the Mac identity in AES-GCM encrypted DataStore. The app keeps the pairing secret in memory. Avoid clipboard history when using the manual fallback.
 
-macOS includes a Keychain storage boundary and a self-signed certificate builder using Security.framework. The certificate builder does not invent cryptography. These primitives are not an integrated pairing protocol or a security audit. The application does not start a listener, generate a QR secret or create a persistent identity yet. Android cryptographic identity, encrypted DataStore trust, pinning, pairing confirmation and device revocation are pending.
+Both apps support local revocation. One Android profile trusts one Mac. The Mac retains a list of approved phones and displays one live session. The only allowed grant is device.info. SessionGuard checks device, session, sequence, freshness, duplicate content and message rate. See PROTOCOL.md for exact timeouts and limits.
 
 ## Intended threat model
 
@@ -22,4 +22,4 @@ Default logs may include error codes, counters and connection state only. Never 
 
 ## Release blockers
 
-Integrated TLS/pinning/identity/confirmation, encrypted trust storage, revocation, application-level authorization, pre-auth throttling, durable idempotency, encrypted feature caches, dependency review, fuzz/security testing and hardware validation remain mandatory before a production release. No signing keys, credentials or certificates with private keys belong in source control.
+Test real Keystore and Keychain persistence, TLS on the target devices, rejection of changed identities, local revocation during active transfers and behavior after interrupted pairing. Network.framework limits frame size before application decoding. OkHttp can allocate a complete message from a pinned Mac before the Android size check. The server advertises a stable random identifier on the LAN. Assess discoverability and rotate identities safely before distribution. Require feature-specific grants, durable idempotency for side effects and secure feature storage before adding those features. Complete dependency, hardware and security reviews before release.

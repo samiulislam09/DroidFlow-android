@@ -1,6 +1,6 @@
 {
-  "docs/PROTOCOL.md": "dd68d1f0dadaf8909005d3e4a15f4c4f1c4af36b25ee916dfe37dd2ff630cea7",
-  "protocol/README.md": "2694391aee5eceae94bdaac4d3cf794c8d17bbd3208ff0fc648e3383d598edc4",
+  "docs/PROTOCOL.md": "1dccb4f82cf4c0a36e764c221540d3fe6f939ed78c7e88f0d82e47527ba37daa",
+  "protocol/README.md": "645063a3bad0845c0c4c6be31bcc1869abd8f47d1de29518863164df18c32bfc",
   "protocol/v1/envelope.schema.json": "a263f99b105c45101254e551251b2923405290546d4ed1a937556db5d1d84932",
   "protocol/v1/fixtures/accepted.json": "8607240a32a8ccdee1edc4cf1ee60d3275363102986ed2d8b2ee09be1572d96b",
   "protocol/v1/fixtures/ack.json": "e439d50d902f1efe769af473fd68f5b4f54900f81ca754f68623523596ec288d",

@@ -1,13 +1,8 @@
 # DroidFlow engineering handoff
 
-## User-directed checkpoint
-
-The user asked: "if the project setup is done then let me know i will commit then you continue again."
-Stop after setup validation and documentation. Leave files uncommitted. Resume Phase 1 only after the user requests continuation. Never automatically push or create remotes. The parent workspace must not be a Git repository. There must be exactly two project directories, with no shared package or submodule.
-
 ## Current state
 
-Read docs/IMPLEMENTATION_STATUS.md before editing. Phase 0 setup exists; hardware feasibility and Android build verification remain blocked. Phase 1 is NOT complete. No network session or production phone feature works yet. Shells explicitly report the development state and do not show simulated phone data. Do not describe setup as the completed platform.
+Work on main in each independent repository. Do not create a parent repository, third package or submodules. Do not push automatically. Read docs/IMPLEMENTATION_STATUS.md and docs/DEVELOPMENT.md. Phase 1 is active. The prior setup pause ended after the user committed the initial projects. Check the actual environment each session.
 
 ## Constraints
 
@@ -23,6 +18,6 @@ Read docs/IMPLEMENTATION_STATUS.md before editing. Phase 0 setup exists; hardwar
 
 See docs/DEVELOPMENT.md. Run python3 scripts/check_contracts.py in either checkout; provide --companion PATH to compare copies. A matching manifest is an integrity check, not schema validation. Native suites validate wire cases.
 
-## Next implementation order
+## Next steps
 
-Resolve Android dependency access/build; complete physical call-audio probe; implement macOS Keychain TLS listener, Android NSD/OkHttp pinned WSS, QR/manual pairing with explicit confirmation, secure trust persistence, identity challenge, session actor, heartbeat/ACK/reconnect/network lifecycle. Test this end to end before Phase 2 notifications, Phase 3 SMS/contacts, Phase 4 calls, Phase 5 clipboard/files/menu bar/login, Phase 6 mirroring, Phase 7 hardening.
+Resolve Android Gradle access, build and test the entire app, and check XCTest with Xcode. Run the optional protocol interoperability test. Verify on a private LAN with a real Mac and phone before moving to dependent features. The Bluetooth probe remains opt-in and the duplex audio feasibility decision is open. See docs/ROADMAP.md for subsequent phases.

@@ -10,7 +10,6 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.StatFs
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,10 +29,10 @@ data class DeviceSnapshot(
 
 @Singleton
 class DeviceInfoRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val context: android.app.Application,
 ) {
     fun observe(): Flow<DeviceSnapshot> = callbackFlow {
-        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        val connectivity = requireNotNull(context.getSystemService(ConnectivityManager::class.java))
         val battery = AtomicReference<Intent?>(null)
         fun snapshot() {
             val batteryIntent = battery.get()

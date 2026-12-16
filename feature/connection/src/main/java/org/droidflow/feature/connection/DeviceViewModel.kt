@@ -6,10 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import org.droidflow.core.platform.ConnectionManager
 import org.droidflow.core.platform.DeviceInfoRepository
 
 @HiltViewModel
-class DeviceViewModel @Inject constructor(repository: DeviceInfoRepository) : ViewModel() {
+class DeviceViewModel @Inject constructor(repository: DeviceInfoRepository, val connections: ConnectionManager) : ViewModel() {
     val device = repository.observe().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),

@@ -1,6 +1,8 @@
 # Permissions and platform roles
 
-The setup Android manifest declares only ACCESS_NETWORK_STATE for real local device information. It does not request SMS, contacts, calls, microphone, camera, storage, Bluetooth, notification access, default dialer or a foreground service. The macOS app currently requests no runtime permissions. Probe Bluetooth access is explicit through a separate executable.
+Android declares INTERNET and ACCESS_NETWORK_STATE for local connectivity. CHANGE_WIFI_MULTICAST_STATE supports the connected-device foreground service prerequisite. FOREGROUND_SERVICE and FOREGROUND_SERVICE_CONNECTED_DEVICE cover the user-started sharing session. CAMERA is used by the QR scanner only. Users can paste a private code instead. POST_NOTIFICATIONS on Android 13+ is optional and requested from the notification control. A connection notification is posted while sharing. No boot receiver starts sharing. Android stops when the user disconnects or the service is terminated.
+
+macOS declares Bonjour and Local Network usage for the listener. Allow incoming local connections when starting sharing. Bluetooth is used only in the separately launched feasibility tool. Other permissions below belong to future features.
 
 | Feature | Intended consent / permission | Restriction |
 |---|---|---|

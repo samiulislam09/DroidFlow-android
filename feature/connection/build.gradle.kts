@@ -17,6 +17,8 @@ android {
 kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core:platform"))
+    implementation(libs.activity.compose)
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(libs.coroutines.android)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

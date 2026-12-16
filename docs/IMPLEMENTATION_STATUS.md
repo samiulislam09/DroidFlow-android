@@ -1,78 +1,61 @@
-# Implementation status — setup commit checkpoint
+# Implementation status
 
-Updated 2026-12-16. **Pause requested by the user after setup; leave all work uncommitted.** No remote repository, automatic commit, push or publication exists. Phase 0 project setup is complete; its physical call-audio feasibility gate remains open. Phase 1 secure connectivity is NOT implemented. This is an unreleased development checkpoint, not the completed DroidFlow platform.
+## Phase 1 · Secure connectivity in progress
 
-## Completed setup and foundations
+The two projects are on main. Setup was committed by the owner. This phase has source implementations and an offline interoperability test. The owner reported that the first local Android test build timed out after 10–15 seconds with the Mac still displaying the QR code. The failing transport stage was not recorded. A live connection remains unverified.
 
-- Created exactly two independent project directories and Git repositories. No parent Git repository, submodule or shared package. Both repositories have MIT license, README, contribution/security policies, changelog, agent handoff, build/release/CI configuration and all required documentation.
-- Inspected toolchains and physical-access limits without installing toolchains or changing host settings. Documented supported/blocked/experimental/planned boundaries.
-- Draft protocol 1.0 with identical specification, JSON schema, 28-entry typed message registry, 15 synthetic acceptance/rejection fixtures and a 20-file SHA-256 integrity manifest in both repositories.
-- Offline envelope/payload validation, session binding, freshness/replay/altered-duplicate checks, frame/rate/ledger limits, P-256 signature verification, reconnect-delay policy, streaming SHA-256 and filename validation helpers. These are foundations, not integrated connections or full file-transfer security.
-- Android: Kotlin/Compose/Material 3 shell, feature-oriented Gradle modules, Hilt composition, StateFlow/ViewModel, event-driven real device information from Android APIs. No fake remote data. Dependencies configured for future Room, DataStore, OkHttp and WorkManager adapters; these adapters are not implemented.
-- macOS: native SwiftUI/AppKit shell, local Swift package/core, Xcode app project and shared scheme, Keychain boundary and certificate encoding foundation. No listener, pairing UI, persistent identity or trust created by the shell.
-- Separate explicit-opt-in public-API HFP/SCO/CoreAudio probe; help path executed only. No phone connection or audio verification attempted.
-- Unsigned Universal Binary development bundles built for both macOS executables. Nothing signed for public distribution or notarized.
+### TLS and concurrent listeners · Test build 3
 
-## Modified files
+The owner reported “TLS failed” on Android after reopening Build 2. The generic message does not establish whether the certificate was rejected. Vault now signs and verifies a test challenge using the selected Keychain identity before advertising. LinkModel explicitly advertises HTTP/1.1 via ALPN for the WebSocket upgrade and displays the system TLS error. SecureChannel, PinnedServer and ConnectionManager distinguish certificate checks from timeouts and failures after certificate verification. InteropPeer checks the exact rejection reason for a changed pin.
 
-All files are newly created and uncommitted; no existing source was overwritten.
+Standalone developer checks passed TLS 1.2 and 1.3 handshakes with Java SSLEngine, the Kotlin verifier, HTTP/1.1 ALPN and an ephemeral certificate from the Swift generator. This temporary in-memory harness used neither the actual Keychain identity nor the Android TLS provider. No direct access to the live certificate or a phone handshake was available from the sandbox. Verify with the new Mac bundle alone using the existing APK first, then install the local test APK v3 for more precise errors if needed. Never install a trust profile or turn off certificate checks.
 
-Android groups: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/**`, `gradlew*`, `.editorconfig`, `app/**`, `core/protocol/**`, `core/platform/**`, `feature/connection/**`, `.github/workflows/{ci,release}.yml`, `scripts/check_contracts.py`, `third_party/**` and repository/documentation files.
+Two DroidFlow app bundles were observed listening on different ports on the same Mac. Each invitation belongs to one running process even when both share a Keychain identity. Only Build 2 was left listening after a restart. No successful connection was observed during this check. The duplicate processes have not been proven to cause the timeout.
 
-macOS groups: `Package.swift`, `DroidFlow.xcodeproj/**`, `Sources/DroidFlow/**`, `Sources/DroidFlowCore/**`, `Sources/CallAudioProbe/main.swift`, `Tests/DroidFlowCoreTests/ProtocolTests.swift`, `.swiftlint.yml`, `scripts/{swift,verify-core,package}.sh`, `scripts/verify-core.swift`, `scripts/check_contracts.py`, `packaging/**`, `.github/workflows/{ci,release}.yml` and repository/documentation files. Generated `dist/*.app` and build/cache outputs are ignored.
+ConnectionManager now keeps every initial pairing attempt on the reviewed endpoint, including its one transient retry. Only trusted reconnects use NSD. ConnectionFailureTest covers both rules. LinkModel and DroidFlowApp warn about another running copy and explain the confirmation step. These changes compile in the standalone Kotlin and SwiftPM debug checks. Test with one running copy and a new QR after each listener restart. Compare the displayed address, port and fingerprint before tapping Trust and pair. Check for Mac approval and a first acknowledged snapshot.
 
-Shared documentation/contracts: `README.md`, `LICENSE`, `.gitignore`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/{ARCHITECTURE,PROTOCOL,SECURITY,DEVELOPMENT,PERMISSIONS,COMPATIBILITY,CALL_AUDIO_FEASIBILITY,HARDWARE_TESTING,ROADMAP,IMPLEMENTATION_STATUS}.md`, `protocol/**`. Platform README/development/status files may differ; PROTOCOL.md and protocol/** must remain identical.
+### Pairing timeout follow-up · Test build 2
 
-## Build results actually observed
+- LinkModel explicitly requests IPv4 for the private IPv4 QR address. It allows transient network waits within the setup deadline. DroidFlowApp displays incoming connection, secure WebSocket and verification progress. Use DF_DIST_ROOT=dist/test-2 with scripts/package.sh to keep the running development app intact.
+- SecureChannel tracks TCP, TLS and WebSocket upgrade separately. ConnectionManager starts the challenge timer after opening the socket, retries a transient pairing transport failure once with NSD lookup, and prevents replaying a dispatched invitation on network changes. MacSession reports expired challenges distinctly. SessionTest and ConnectionFailureTest cover deadlines, retry decisions and error redaction. TLS pinning and Mac approval are unchanged.
+- Quit the previous Mac app, launch the new bundle, start sharing and generate a fresh code. The separately signed DroidFlow Test APK requires removing the previous test installation, which clears its local trust. Check both devices on the same private Wi-Fi. If the Mac stays at “Waiting for a connection” while Android reports TCP timeout, check Local Network access, VPN routing and client isolation. If the Mac sees a connection, record the stage shown on both sides without sharing the QR or pairing payload. Pairing, a confirmed status snapshot, reconnect and revocation still need a real-device pass before moving to notifications.
 
-| Check | Result |
+### Implemented
+
+- The Mac starts a Network.framework WSS listener on request, advertises an ephemeral Bonjour port and creates a private two-minute pairing code. It can display a QR or manual code, compare phone fingerprints, approve or deny an invitation, store and remove trusted phones in Keychain and show authenticated device status.
+- Android provides an embedded QR scanner, manual address fallback, explicit Mac fingerprint review, NSD discovery for saved servers, Android Keystore signing and AES-GCM encrypted DataStore trust. A user-started foreground service observes Wi-Fi and Ethernet changes. It sends event-driven facts, waits for ACKs and retries transient network failures.
+- The Swift and Kotlin session handlers bind each connection to a challenge and verify sequence, freshness, identity and capability. Only device.info is authorized. Heartbeats start after 30 idle seconds. Sessions time out after 75 seconds without fresh traffic. Identical snapshot retries are acknowledged without updating the dashboard twice.
+- The Mac handles sleep, wake and network changes. Android can remove its saved Mac and rotate the signing key. Mac revocation disconnects the active phone and removes its record locally. Interrupted pairing or a stale record may require manual cleanup on both sides.
+
+### Files changed
+
+Android changes cover the app manifest, platform and feature build definitions, DeviceInfoRepository, ConnectionManager, Discovery, IdentityStore, LinkService, SecureChannel, TrustModule, DeviceDashboard, DeviceViewModel and the protocol module including MacSession, PinnedServer, SessionTest and InteropPeer.
+
+Mac changes cover the Xcode project, DroidFlowApp, LinkModel, Vault, Certificate, PhoneSession, Protocol and scripts/verify-core.* and scripts/interop-peer.swift. Both checkouts update the implementation notes, developer instructions, architecture, security, permissions, README, changelog and protocol manifest. See the local Git diff for the complete set.
+
+### Evidence from this session
+
+| Check | Observed result |
 |---|---|
-| SwiftPM Intel debug application + probe | PASS, Swift 6.1.2 with build output/cache under /private/tmp |
-| SwiftPM Intel Release application + probe | PASS |
-| SwiftPM arm64 Release cross-build application + probe | PASS; no arm64 execution claim |
-| Universal bundle packaging / lipo both slices | PASS, `dist/DroidFlow.app` and `dist/CallAudioProbe.app` |
-| Xcode project/plist syntax | PASS using plutil |
-| Actual xcodebuild / Xcode app launch | NOT RUN; full Xcode absent, no GUI launch performed |
-| Android Gradle bootstrap | BLOCKED: UnknownHostException services.gradle.org; required Gradle 8.13 uncached |
-| Android compilation / lint / detekt / APK / AAB | NOT RUN; dependency bootstrap blocked; no Android build claim |
-| CI workflows | Authored and syntax checked; not executed on GitHub |
-| DMG generation / distribution signing / notarization | Configuration only, NOT RUN |
+| Native Mac SwiftPM debug build and Release packaging | Passed. lipo verified x86_64 and arm64 in both development bundles. No GUI or Apple Silicon execution was tested. |
+| Swift smoke checks | Passed all 15 contract cases and the delivery, freshness, signature, size, key-binding and transfer-helper checks. |
+| Kotlin JVM JUnit | 23 protocol tests and 5 connection failure tests passed using the compiler bundled with Android Studio (2.3.20), JDK 17 and installed serialization 1.9.0. Project Gradle uses Kotlin 2.2.20. |
+| Kotlin platform compilation | Standalone compilation passed for the connection manager, OkHttp 4.12 channel, NSD, Keystore, device facts and service body against API 36. The temporary service copy omitted the Hilt annotation and import. Hilt generation, TrustModule, DataStore, Compose and scanner integration still require Gradle. |
+| Cross-language integration | Passed through local pipes. Kotlin accepted the Swift certificate and rejected a changed pin. Pairing, mandatory approval, status, identical retry, duplicate ACK, signed reconnect, heartbeat, expiry and revoked identity rejection passed. The peer used synthetic facts and ephemeral keys. |
+| Contract consistency | 20 manifest hashes, 28 registry entries, 15 fixtures and byte equality between copies passed. |
+| Certificate diagnostics | Added RFC 5280 time encoding and droidflow.local SAN. OpenSSL 3 verified hostname, server purpose and self-signature. SecTrust returned OSStatus -26276 for both the app certificate and an unrelated valid root from /etc/ssl/cert.pem. This points to an environment issue. Repeat the mandatory trust check on an unrestricted Mac. |
+| Gradle, APK and Android lint | Blocked before bootstrap by UnknownHostException for services.gradle.org. Gradle 8.13 and Android project dependencies are uncached. A separate offline engineering APK passed signature and alignment verification. It uses the actual connection, Keystore and protocol code with a local Views UI, manual injection and encrypted SharedPreferences. The ignored build/local-test files and APK are local artifacts outside the Gradle release pipeline. |
+| XCTest and xcodebuild | Command Line Tools reports no such module XCTest. Full Xcode is unavailable. The project file passes plutil syntax checking. |
+| Live TLS, Bonjour, UI, permissions and device storage | Unverified. This workspace denied even an IPv4 loopback socket bind. A user-reported timeout is under investigation. The sandbox prevented a direct socket test of the running listener. |
 
-Initial SwiftPM build attempts using home caches/workspace output were denied. Redirecting scratch/cache/module output to allowed temporary storage resolved native compilation. Local unsigned app bundles target macOS 14 on both architectures. The first packaging attempt exposed lipo argument ordering; it was fixed and the complete packaging command passed afterward.
+### Limits and next work
 
-## Test results actually observed
+Only private IPv4 addresses, one saved Mac per Android profile and one live phone dashboard are supported. A user starts sharing again after process termination. The Mac prefers the first active private en interface. Manual override may be necessary on a multihomed Mac. OkHttp size enforcement occurs after message assembly. The only supported version and capability are 1.0 and device.info. No performance, battery, security audit or release readiness claims are made.
 
-| Check | Result |
-|---|---|
-| Contract manifest/registry/fixture structure + companion byte equality | PASS: 20 integrity entries, 28 registry entries, 15 fixture structures |
-| Standalone macOS core smoke harness | PASS: all 15 acceptance/rejection fixtures; delivery/duplicate suppression, device binding, freshness/frame limits, valid/altered signature, certificate parse/key binding, malicious filenames and streaming file integrity |
-| Full macOS XCTest suite (19 authored methods) | BLOCKED: installed Command Line Tools lacks XCTest (`no such module XCTest`) |
-| Android JVM suite (16 authored methods) | NOT RUN; Gradle/dependencies unavailable |
-| Workflow YAML structure, Android XML, scheme XML, version catalog/protocol JSON, shell syntax | PASS; not proof of executable CI or Android compilation |
-| Probe help path | PASS; no Bluetooth operation performed |
-| Device, end-to-end, database, notification/SMS, permission/capability integration or reconnect tests | NOT IMPLEMENTED/RUN; phases have not reached those integrations |
+1. Restore Gradle download access, run the full Android build and checks, and fix any integration issues. Use Xcode to run the Mac tests and schemes.
+2. Test TLS and certificate persistence on real devices, then run docs/HARDWARE_TESTING.md for pairing, changed pins, revocation, reconnect after address changes, interrupted approval, permission loss and sleep. The opt-in HFP/SCO probe and duplex proof are still open independently.
+3. Phase 2 is notification mirroring after the connection works on hardware. SMS, contacts, calls, clipboard, files, screen mirroring and production hardening remain planned.
 
-The smoke harness is explicitly smaller than the native suites and hardware gates. It does not certify integrated pairing, authentication, authorization or feature behavior.
+## Phase 0 · Initial setup
 
-## Open certificate validation issue — must resolve before transport integration
-
-The initial smoke harness assumed Security key generation would succeed and crashed on a nil return in this restricted environment. It now explicitly imports an ephemeral CryptoKit test key, handles failure without force-unwrapping, and never creates a production Keychain identity. Certificate DER parsing and matching public key pass.
-
-A separate `SecTrustEvaluateWithError` check returned OSStatus **-26276**. OpenSSL 3 CAfile verification passed; system LibreSSL 3.3.6 verification returned **unable to get local issuer certificate**. The cause/interoperability is unresolved; do not claim it is solely a sandbox restriction or that TLS trust is production-ready. The standard-library certificate builder, trust-anchor policy and supported client behavior need further validation outside this environment. The full XCTest certificate test retains mandatory trust evaluation. The smoke runner exposes `--system-trust` for this separately identified integration check and fails when it fails. No production verification bypass or insecure transport exists.
-
-## Known limitations and hardware requirements
-
-- No two-device connectivity, discovery, pinned WSS, QR/manual pairing, secure trust persistence, approval, revocation, negotiation, timers/ACK scheduling, network lifecycle or automatic reconnect yet. Parsing/signature verification is not an authenticated session.
-- No notification/SMS/contacts/call/clipboard/file-transfer/mirroring/menu-bar/login features yet. Reserved payload models and configured dependencies do not implement them. File helpers do not provide safe exclusive destination allocation, symlink defenses or resumable transfers.
-- No Samsung Galaxy A52s, One UI, phone permissions, Bluetooth interoperability, duplex audio, Mac GUI accessibility or real-device performance testing has passed. ADB daemon startup was denied by the restricted environment; no device inventory is available.
-- Public HFP/SCO API availability was investigated and the probe compiled. SCO connection does not prove accessible two-way audio. The routed duplex harness and actual cellular-call test remain mandatory before selecting a production audio architecture.
-- TLS trust interoperability, encrypted feature persistence, durable cross-session idempotency, pre-auth throttling, per-feature authorization/revocation, security review and native lint checks remain release gates. No production readiness claim is warranted.
-
-## Remaining tasks and next phase
-
-1. User reviews and commits each repository independently. Stop here until they request continuation.
-2. Restore normal dependency access and run the pinned Android build, lint/static analysis and JVM tests; fix actual failures before dependent features.
-3. Use full Xcode for XCTest and xcodebuild; resolve certificate trust/interoperability with failing tests kept visible.
-4. Perform the explicitly authorized HFP/SCO hardware probe, then routed duplex audio proof. Record exact hardware/API failures instead of assuming no supported APIs exist.
-5. Continue **Phase 1 secure connectivity**: native listener/discovery, pinned TLS/WSS, Keystore/Keychain identities/trust, QR/manual pairing and explicit approval, version/capability authorization, real phone dashboard, ACK/deduplication, heartbeat/backoff/network-change/sleep/wake handling, revocation and adversarial integration tests.
-6. Update this document at each phase. Follow docs/ROADMAP.md through notifications, SMS/contacts, calls, continuity, mirroring and hardening. Do not skip the build and hardware gates.
+The initial commits established the two Git repositories, native project configurations, protocol contract, test targets, release workflows, documentation and a separate opt-in Bluetooth feasibility probe. SwiftPM built the Intel and arm64 Mac artifacts. The initial contract checks and 15 Swift smoke fixtures passed. Gradle downloads, full Xcode and ADB access were unavailable. Only the probe help path ran. Public HFP and SCO APIs are present, but two-way call audio on the Samsung phone remains unverified. See CALL_AUDIO_FEASIBILITY.md for the decision and HARDWARE_TESTING.md for the outstanding steps.

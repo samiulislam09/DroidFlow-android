@@ -57,7 +57,7 @@ data class Envelope(
     companion object {
         fun parse(data: ByteArray): Envelope {
             if (data.size > 65_536) throw ProtocolException(WireError.OVERSIZED)
-            val objectValue = wireJson.parseToJsonElement(data.toString(Charsets.UTF_8)) as? JsonObject
+            val objectValue = wireJson.parseToJsonElement(data.decodeToString(throwOnInvalidSequence = true)) as? JsonObject
                 ?: throw ProtocolException(WireError.MALFORMED)
             requireWire(objectValue.keys.containsAll(listOf("protocolVersion", "id", "type", "timestamp", "deviceId", "sessionId", "sequence", "payload")))
             val value = wireJson.decodeFromJsonElement<Envelope>(objectValue)

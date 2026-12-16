@@ -6,4 +6,4 @@ Read AGENTS.md, docs/ARCHITECTURE.md, docs/SECURITY.md and docs/IMPLEMENTATION_S
 
 Never include device captures, message contents, phone numbers, QR secrets, certificates with private keys, signing material or credentials in issues and logs. Use synthetic data in tests only. Hardware claims require recorded device/OS versions and actual results. Unimplemented capabilities must remain disabled.
 
-Use the build and test commands in docs/DEVELOPMENT.md. No remote repository exists yet; no issue URL or private reporting address is asserted. Agree a private reporting channel with maintainers before sending sensitive reports. No contributor license agreement is required.
+Use the build and test commands in docs/DEVELOPMENT.md. Agree a private reporting channel with maintainers before sending sensitive reports. No contributor license agreement is required.

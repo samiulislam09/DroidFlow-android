@@ -10,7 +10,7 @@ Install Android Studio and its SDK through normal user-managed setup, JDK 17, SD
 ./gradlew ktlintCheck detekt :core:protocol:test testDebugUnitTest lintDebug :app:assembleDebug
 ```
 
-The app is a genuine Compose/Hilt activity with event-driven local device facts. There is no transport yet. Room, DataStore, WorkManager and OkHttp dependencies are configured for their planned adapters, not active features. Production has no fake remote devices or fabricated messages. Pure JVM protocol tests require only JDK plus resolved Gradle/dependencies; Android integration/database/permission tests are future work.
+The Android client uses Compose, Hilt, DataStore, OkHttp, NSD, Android Keystore and a connected-device foreground service. Room and WorkManager are reserved for later features. Run JVM tests separately with `./gradlew :core:protocol:test`.
 
 Install a generated debug APK only after the user authorizes the target device and ADB access:
 
@@ -18,7 +18,7 @@ Install a generated debug APK only after the user authorizes the target device a
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Do not launch ADB or alter a phone's permissions/settings automatically. In the initial restricted session the wrapper failed with UnknownHostException before Gradle launched; no Kotlin compilation, tests, lint, static analysis or APK build has passed. Cached Gradle 9.x is not substituted for the pinned toolchain.
+Do not launch ADB or alter a phone's permissions/settings automatically. In the initial restricted session the wrapper failed with UnknownHostException before Gradle launched; the Gradle tasks could not start. See IMPLEMENTATION_STATUS.md for independent compiler and test results. Cached Gradle 9.x is not substituted for the pinned toolchain.
 
 ## Release candidates
 
@@ -35,4 +35,15 @@ python3 scripts/check_contracts.py
 python3 scripts/check_contracts.py --companion ../droidflow-macos
 ```
 
-The second command is optional; a companion checkout is not required for building this repository. Keep protocol source files and manifests byte-identical. See AGENTS.md for the user-directed commit checkpoint. No remote repository is configured and no commits were made by the agent.
+The second command is optional; a companion checkout is not required for building this repository. Keep protocol source files and manifests byte-identical.
+
+## Optional protocol interoperability test
+
+From a workspace containing both repositories, run the following commands with Swift and a working Android Gradle environment. The normal build and unit suites do not need the companion checkout.
+
+```sh
+droidflow-macos/scripts/verify-core.sh --build-interop
+DF_SWIFT_TEST_PEER="$PWD/droidflow-macos/.build/interop-peer" droidflow-android/gradlew -p droidflow-android :core:protocol:interopPeer
+```
+
+If DF_BUILD_ROOT is set, use the absolute peer path printed by the first command. The Kotlin test launches the Swift executable locally. It exchanges synthetic protocol frames through pipes and validates an ephemeral Swift certificate using the same verifier as the Android app. No production Keychain identity, phone, socket or remote service participates.
