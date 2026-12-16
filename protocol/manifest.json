@@ -1,0 +1,22 @@
+{
+  "docs/PROTOCOL.md": "dd68d1f0dadaf8909005d3e4a15f4c4f1c4af36b25ee916dfe37dd2ff630cea7",
+  "protocol/README.md": "2694391aee5eceae94bdaac4d3cf794c8d17bbd3208ff0fc648e3383d598edc4",
+  "protocol/v1/envelope.schema.json": "a263f99b105c45101254e551251b2923405290546d4ed1a937556db5d1d84932",
+  "protocol/v1/fixtures/accepted.json": "8607240a32a8ccdee1edc4cf1ee60d3275363102986ed2d8b2ee09be1572d96b",
+  "protocol/v1/fixtures/ack.json": "e439d50d902f1efe769af473fd68f5b4f54900f81ca754f68623523596ec288d",
+  "protocol/v1/fixtures/bad-auth.json": "33d4ca09c495e78efad008802c1b52a2dcb2ad80364150b227d6bbbf35a647d8",
+  "protocol/v1/fixtures/cases.json": "1da4d4602b61dcbdecb5ac335f7aa378f3d3a4b4ec66a071394fcad6dd95227c",
+  "protocol/v1/fixtures/device-info.json": "6198923f99e827112e126b523e34cb9a5fb280b086e656899583b4ed3a7043e6",
+  "protocol/v1/fixtures/heartbeat.json": "34b9531a9da60daeb337926d0ce7a7672ed3a6b9701ec27519d0ad9d547bad86",
+  "protocol/v1/fixtures/invalid-battery.json": "acd329d2b5120c9431abac2b4c15c25830761e211546974d03fee5250cc685d6",
+  "protocol/v1/fixtures/invalid-id.json": "14ad0c34de058b864962a17b8c8fb98a449f4cbe5e70b42537f21833b356d8e1",
+  "protocol/v1/fixtures/missing-payload.json": "5d7ae75e1f152fc35196782e29054d25539e5457df12a0c087eea622668d3188",
+  "protocol/v1/fixtures/short-uuid.json": "2039048c9f2f201e4aaa1df8fc0dd2e705a0b22c91037dc5c304ad0dd1dcdf4a",
+  "protocol/v1/fixtures/unknown-field.json": "ff42910d8e2c37a18282b6e33b1fba67e1dfca9208e9d54d69bf30f7f7915ef6",
+  "protocol/v1/fixtures/unknown-type.json": "f962503778fb7458739b0b981ec6b26d16f56932b72af217737d8120e9cd7c37",
+  "protocol/v1/fixtures/unsafe-sequence.json": "a60611a30140c2299dddbcd1f6cdb00f3d40d11e6a69e84184c8b9ea105a979f",
+  "protocol/v1/fixtures/unsupported-version.json": "7f56c0380186c2323f5fe0a3df98e712d92021b624c07a9fef9955904fa99dad",
+  "protocol/v1/fixtures/wrong-payload.json": "1ad0fefefb98663574d5dbd06b453e6e3e3139a212f1688a1f188e03f0e6fbee",
+  "protocol/v1/fixtures/zero-sequence.json": "fd4b41da00222787a604cd288e577ab9d54f7c3b7412bb691025996d7f7dbf85",
+  "protocol/v1/registry.json": "064519916a78df58ddfb358b16f98312d35e4a7710c96a3fa731ae90eb1a46fb"
+}

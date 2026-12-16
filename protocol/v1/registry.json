@@ -1,0 +1,198 @@
+[
+  {
+    "type": "auth.challenge",
+    "payload": "Challenge",
+    "direction": "mac-to-android",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "pairing.request",
+    "payload": "Authentication",
+    "direction": "android-to-mac",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "pairing.confirm",
+    "payload": "PairingConfirmation",
+    "direction": "mac-to-android",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "auth.proof",
+    "payload": "Authentication",
+    "direction": "android-to-mac",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "auth.accepted",
+    "payload": "Accepted",
+    "direction": "mac-to-android",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "device.info",
+    "payload": "DeviceInfo",
+    "direction": "android-to-mac",
+    "capability": "device.info",
+    "status": "foundation"
+  },
+  {
+    "type": "device.capabilities",
+    "payload": "Capabilities",
+    "direction": "both",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "heartbeat",
+    "payload": "Heartbeat",
+    "direction": "both",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "ack",
+    "payload": "Acknowledgement",
+    "direction": "both",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "error",
+    "payload": "ProtocolFailure",
+    "direction": "both",
+    "capability": null,
+    "status": "foundation"
+  },
+  {
+    "type": "notification.posted",
+    "payload": "NotificationPayload",
+    "direction": "android-to-mac",
+    "capability": "notifications.read",
+    "status": "reserved"
+  },
+  {
+    "type": "notification.removed",
+    "payload": "NotificationControl",
+    "direction": "android-to-mac",
+    "capability": "notifications.read",
+    "status": "reserved"
+  },
+  {
+    "type": "notification.dismiss",
+    "payload": "NotificationControl",
+    "direction": "mac-to-android",
+    "capability": "notifications.control",
+    "status": "reserved"
+  },
+  {
+    "type": "notification.action",
+    "payload": "NotificationControl",
+    "direction": "mac-to-android",
+    "capability": "notifications.control",
+    "status": "reserved"
+  },
+  {
+    "type": "sms.sync",
+    "payload": "PageRequest",
+    "direction": "mac-to-android",
+    "capability": "sms.read",
+    "status": "reserved"
+  },
+  {
+    "type": "sms.page",
+    "payload": "SMSPage",
+    "direction": "android-to-mac",
+    "capability": "sms.read",
+    "status": "reserved"
+  },
+  {
+    "type": "sms.received",
+    "payload": "SMSMessage",
+    "direction": "android-to-mac",
+    "capability": "sms.read",
+    "status": "reserved"
+  },
+  {
+    "type": "sms.send",
+    "payload": "SMSSend",
+    "direction": "mac-to-android",
+    "capability": "sms.send",
+    "status": "reserved"
+  },
+  {
+    "type": "contacts.sync",
+    "payload": "PageRequest",
+    "direction": "mac-to-android",
+    "capability": "contacts.read",
+    "status": "reserved"
+  },
+  {
+    "type": "contacts.page",
+    "payload": "ContactPage",
+    "direction": "android-to-mac",
+    "capability": "contacts.read",
+    "status": "reserved"
+  },
+  {
+    "type": "call.state",
+    "payload": "CallState",
+    "direction": "android-to-mac",
+    "capability": "calls.read",
+    "status": "reserved"
+  },
+  {
+    "type": "call.control",
+    "payload": "CallControl",
+    "direction": "mac-to-android",
+    "capability": "calls.control",
+    "status": "reserved"
+  },
+  {
+    "type": "clipboard.push",
+    "payload": "ClipboardPayload",
+    "direction": "both",
+    "capability": "clipboard.manual",
+    "status": "reserved"
+  },
+  {
+    "type": "file.offer",
+    "payload": "FileOffer",
+    "direction": "both",
+    "capability": "files.transfer",
+    "status": "reserved"
+  },
+  {
+    "type": "file.progress",
+    "payload": "FileProgress",
+    "direction": "both",
+    "capability": "files.transfer",
+    "status": "reserved"
+  },
+  {
+    "type": "file.cancel",
+    "payload": "FileProgress",
+    "direction": "both",
+    "capability": "files.transfer",
+    "status": "reserved"
+  },
+  {
+    "type": "battery.status",
+    "payload": "BatteryStatus",
+    "direction": "android-to-mac",
+    "capability": "device.info",
+    "status": "reserved"
+  },
+  {
+    "type": "network.status",
+    "payload": "NetworkStatus",
+    "direction": "android-to-mac",
+    "capability": "device.info",
+    "status": "reserved"
+  }
+]

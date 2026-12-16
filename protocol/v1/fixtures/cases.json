@@ -1,0 +1,62 @@
+[
+  {
+    "file": "heartbeat.json",
+    "valid": true
+  },
+  {
+    "file": "device-info.json",
+    "valid": true
+  },
+  {
+    "file": "ack.json",
+    "valid": true
+  },
+  {
+    "file": "accepted.json",
+    "valid": true
+  },
+  {
+    "file": "unknown-field.json",
+    "valid": true
+  },
+  {
+    "file": "unsupported-version.json",
+    "valid": false
+  },
+  {
+    "file": "invalid-id.json",
+    "valid": false
+  },
+  {
+    "file": "short-uuid.json",
+    "valid": false
+  },
+  {
+    "file": "zero-sequence.json",
+    "valid": false
+  },
+  {
+    "file": "unsafe-sequence.json",
+    "valid": false
+  },
+  {
+    "file": "unknown-type.json",
+    "valid": false
+  },
+  {
+    "file": "wrong-payload.json",
+    "valid": false
+  },
+  {
+    "file": "missing-payload.json",
+    "valid": false
+  },
+  {
+    "file": "invalid-battery.json",
+    "valid": false
+  },
+  {
+    "file": "bad-auth.json",
+    "valid": false
+  }
+]
